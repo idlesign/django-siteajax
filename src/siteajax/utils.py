@@ -73,6 +73,13 @@ class Ajax:
         return self.is_used
 
     @property
+    def for_fragment(self) -> bool:
+        """Indicates the request is for a page fragment,
+        as opposed to navigation or a history restoration.
+        """
+        return bool(self) and not self.restore_history
+
+    @property
     def event(self) -> dict:
         """Returns a dictionary describing a triggering event.
 

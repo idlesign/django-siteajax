@@ -13,3 +13,14 @@ def test_event_header(request_get):
 
     # no data
     assert Ajax(request_get()).event == {}
+
+
+def test_for_fragment(request_get):
+    assert not Ajax(request_get()).for_fragment
+    assert Ajax(request_get(**{'HTTP_HX-Request': 'true'})).for_fragment
+
+    request = request_get(**{
+        'HTTP_HX-Request': 'true',
+        'HTTP_HX-History-Restore-Request': 'true',
+    })
+    assert not Ajax(request).for_fragment

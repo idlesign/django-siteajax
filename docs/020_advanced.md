@@ -14,6 +14,8 @@ to additional information received from the client:
 * `ajax.target` - the id of the target element if it exists
 * `ajax.user_input` - user input given to a prompt (hx-prompt)
 * `ajax.source` - info about an element sourcing (triggered) the request (`id` and `name` if any)
+* `ajax.for_fragment` - the request is for a page fragment, as opposed to navigation
+  or a history restoration (ajax and not `restore_history`)
 
 
 !!! note
