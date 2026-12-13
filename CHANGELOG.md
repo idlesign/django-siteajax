@@ -5,6 +5,7 @@
 * ** Added 'AjaxResponse.set_location()' and 'url' attribute; 'history_item' now sets both HX-Push and HX-Push-Url headers.
 * ** Added 'AjaxResponse.swap_element()' for out-of-band swaps.
 * ** Docs: added form handling recipe (plain Django forms and django-siteforms).
+* ** Docs: added messages recipe (out-of-band rendering into a permanent container).
 
 ### v1.0.0 [2023-01-21]
 * !! Dropped QA for Py 3.6. Added QA for Django 4.1.

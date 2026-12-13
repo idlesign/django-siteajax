@@ -176,6 +176,34 @@ def item_edit(request, pk):
 
 `hx-*` attributes for the form tag can be declared there via `Composer.attrs[FORM]`.
 
+### Messages
+
+`django.contrib.messages` added in an ajax view are not shown by a fragment
+response. Render them into a permanent container on the page (e.g. in the base
+template) with an out-of-band swap:
+
+```html
+<div id="messages">{% include 'messages.html' %}</div>
+```
+
+```python
+from django.contrib import messages
+
+messages.success(request, 'Saved')
+
+response = AjaxResponse(render(request, 'items/list.html', {'items': items}))
+response.swap_element('#messages', render(request, 'messages.html'))
+return response
+```
+
+Here `messages.html` is your own template iterating over `messages`. An empty
+message list renders an empty fragment and clears the container.
+
+!!! note
+
+    Messages are consumed when read. Render them in the ajax response to show
+    them immediately; otherwise they will appear on the next full page load.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF
