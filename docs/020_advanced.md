@@ -121,6 +121,61 @@ return response
 
     htmx processes these headers on 2xx responses only.
 
+### Form handling
+
+Forms need no special API — combine `AjaxResponse` with regular form processing:
+
+```python
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+from siteajax.toolbox import AjaxResponse
+
+
+def item_edit(request, pk):
+    form = ItemForm(request.POST or None, instance=get_object_or_404(Item, pk=pk))
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        response = AjaxResponse(HttpResponse())
+        response.set_location('/items/')
+        return response
+
+    return render(request, 'items/form.html', {'form': form})
+```
+
+Template:
+
+```html+django
+<form id="item-form" hx-post="{% url 'item_edit' item.pk %}" hx-target="this" hx-swap="outerHTML">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+</form>
+```
+
+On validation errors the same template is rendered again (status 200) and htmx
+replaces the form in place. If the request targets another element (e.g. a list),
+wrap the re-rendered form into `AjaxResponse` and point errors back to the form
+with `retarget='#item-form'` and `reswap='outerHTML'`.
+
+With `django-siteforms` the form binds itself and renders the complete `<form>`
+tag (with CSRF token and submit button), so the template is just `{{ form }}`:
+
+```python
+def item_edit(request, pk):
+    form = ArticleForm(request=request, src='POST', instance=get_object_or_404(Article, pk=pk))
+
+    if form.is_submitted and form.is_valid():
+        form.save()
+        response = AjaxResponse(HttpResponse())
+        response.set_location('/articles/')
+        return response
+
+    return render(request, 'form.html', {'form': form})
+```
+
+`hx-*` attributes for the form tag can be declared there via `Composer.attrs[FORM]`.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF
