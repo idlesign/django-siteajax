@@ -1,6 +1,7 @@
 # django-siteajax changelog
 
 ### Unreleased
+* !! CDN now points to htmx 2.0.11 with SRI; htmx 2.x behaves differently from 1.x in some aspects.
 * ++ Added 'AjaxResponse.retarget', 'reswap' and 'reselect' attributes for swap control.
 * ++ Added 'AjaxResponse.set_location()' and 'url' attribute; 'history_item' now sets both HX-Push and HX-Push-Url headers.
 * ++ Added 'AjaxResponse.swap_element()' for out-of-band swaps.
