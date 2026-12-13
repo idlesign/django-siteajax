@@ -37,3 +37,22 @@ def test_swap_element_escaping():
 
     assert b'hx-swap-oob="innerHTML:a&quot;b&lt;c&gt;"' in response.wrapped_response.content
 
+
+def test_retarget_reswap_reselect():
+    response = AjaxResponse(HttpResponse('main'))
+    headers = response.wrapped_response.headers
+
+    assert 'HX-Retarget' not in headers
+    assert 'HX-Reswap' not in headers
+    assert 'HX-Reselect' not in headers
+
+    response.retarget = '#form-container'
+    response.reswap = 'outerHTML'
+    response.reselect = '#content'
+
+    headers = response.wrapped_response.headers
+
+    assert headers['HX-Retarget'] == '#form-container'
+    assert headers['HX-Reswap'] == 'outerHTML'
+    assert headers['HX-Reselect'] == '#content'
+

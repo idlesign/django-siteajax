@@ -80,6 +80,26 @@ The first argument is a CSS selector of the element to update. The `style`
 keyword accepts `hx-swap` styles; it is empty by default, which means
 `innerHTML` — the target element itself stays intact.
 
+### Swap control
+
+`AjaxResponse` attributes allow the server to override where and how
+the response is swapped on the client:
+
+```python
+response = AjaxResponse(render(request, 'form.html', {'form': form}))
+
+response.retarget = '#form-container'  # Swap into this element instead of hx-target.
+response.reswap = 'outerHTML'          # Use this style instead of hx-swap.
+response.reselect = '#content'         # Swap only this part of the response.
+
+return response
+```
+
+!!! note
+
+    `reselect` requires htmx 2.0+. Also note that htmx does not swap
+    error (4xx/5xx) response bodies unless configured to do so on the client.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF

@@ -102,6 +102,9 @@ class AjaxResponse(HttpResponse):
         'js_redirect',
         'redirect',
         'refresh',
+        'reselect',
+        'reswap',
+        'retarget',
     ]
 
     _trigger_stages = {
@@ -145,6 +148,17 @@ class AjaxResponse(HttpResponse):
         self.refresh: bool = False
         """Instructs a client side to make full refresh of the page."""
 
+        self.retarget: str = ''
+        """CSS selector of an element to swap the response into,
+        overriding the client side hx-target."""
+
+        self.reswap: str = ''
+        """Swap style to use for the response, overriding the client side hx-swap."""
+
+        self.reselect: str = ''
+        """CSS selector to pick a response fragment to swap,
+        overriding the client side hx-select. Requires htmx 2.0+."""
+
     @property
     def wrapped_response(self) -> HttpResponse:
         """Returns an base response modified to allow client driving."""
@@ -170,6 +184,15 @@ class AjaxResponse(HttpResponse):
         if self.js_redirect and isinstance(response, HttpResponseRedirectBase):
             self.redirect = response.url
             del headers['location']  # Do not trigger browser redirect
+
+        if val := self.retarget:
+            headers['HX-Retarget'] = val
+
+        if val := self.reswap:
+            headers['HX-Reswap'] = val
+
+        if val := self.reselect:
+            headers['HX-Reselect'] = val
 
         # Now encode event triggers data.
         trigger_stages = self._trigger_stages
@@ -220,7 +243,7 @@ class AjaxResponse(HttpResponse):
         htmx inserts such fragments into page elements matching the target,
         in addition to the regular swap into the request target element.
         This allows a single response to update several page areas,
-        e.g. a list and a items counter in the header.
+        e.g. a list and an items counter in the header.
 
         :param target: CSS selector of the element to update
             (e.g. '#cart-count', '.sidebar .count').

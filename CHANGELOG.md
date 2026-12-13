@@ -1,6 +1,7 @@
 # django-siteajax changelog
 
 ### Unreleased
+* ** Added 'AjaxResponse.retarget', 'reswap' and 'reselect' attributes for swap control.
 * ** Added 'AjaxResponse.swap_element()' for out-of-band swaps.
 
 ### v1.0.0 [2023-01-21]
