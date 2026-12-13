@@ -64,9 +64,12 @@ Now to your `mytemplates/index.html`:
     {% include "siteajax/cdn.html" %}
 </head>
 <body>
-    <div id="news-list" hx-get hx-trigger="load"></div>
+    <div id="news-list" hx-get hx-trigger="load" hx-indicator="#news-spinner"></div>
     <!-- The contents of the above div will be replaced
         with news from server automatically fetched on page load. -->
+
+    <!-- Shown while the request is in flight. -->
+    <div id="news-spinner" class="htmx-indicator">Loading…</div>
 
     <!-- Initialize CSRF token for Django (if you ever want to use POST/PUT etc.) -->
     <script>{% include "siteajax/init_csrf.js" %}</script>
