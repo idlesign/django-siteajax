@@ -1,5 +1,5 @@
 from json import dumps, loads
-from typing import Any, Dict, NamedTuple, Union
+from typing import Any, NamedTuple
 from urllib.parse import unquote
 
 from django.core.serializers.json import DjangoJSONEncoder
@@ -142,13 +142,13 @@ class AjaxResponse(HttpResponse):
         self._wrapped = response
         self.js_redirect: bool = js_redirect
 
-        self._triggers: Dict[str, Dict[str, Any]] = {
+        self._triggers: dict[str, dict[str, Any]] = {
             'receive': {},
             'settle': {},
             'swap': {},
         }
 
-        self._location: Union[str, Dict[str, Any]] = ''
+        self._location: str | dict[str, Any] = ''
 
         self.history_item: str = ''
         """Allows to push a new url into the browser history stack.
@@ -232,7 +232,7 @@ class AjaxResponse(HttpResponse):
 
         return response
 
-    def trigger_event(self, *, name: str, kwargs: Dict[str, Any] = None, step: str = 'receive'):
+    def trigger_event(self, *, name: str, kwargs: dict[str, Any] = None, step: str = 'receive'):
         """Can be used to trigger client side actions on the target element within a response.
 
         .. code-block::
@@ -260,7 +260,7 @@ class AjaxResponse(HttpResponse):
         """
         self._triggers[step][name] = kwargs or {}
 
-    def swap_element(self, target: str, content: Union[str, HttpResponse], *, style: str = ''):
+    def swap_element(self, target: str, content: str | HttpResponse, *, style: str = ''):
         """Appends an out-of-band swap fragment to the response body.
 
         htmx inserts such fragments into page elements matching the target,
@@ -294,7 +294,7 @@ class AjaxResponse(HttpResponse):
 
     def set_location(
         self, path: str, *, target: str = '', swap: str = '', select: str = '',
-        values: Dict[str, Any] = None, headers: Dict[str, Any] = None, push: str = '', replace: str = '',
+        values: dict[str, Any] = None, headers: dict[str, Any] = None, push: str = '', replace: str = '',
     ):
         """Instructs the client to navigate to the given path without a full page reload.
 

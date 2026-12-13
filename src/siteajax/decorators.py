@@ -1,12 +1,13 @@
+from collections.abc import Callable
 from functools import wraps
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any
 
 from django.http import HttpResponse, HttpResponseBadRequest
 
 from .utils import Ajax
 
 
-def ajax_dispatch(views_map: Dict[str, Callable], *, ajax_only: bool = False) -> Callable:
+def ajax_dispatch(views_map: dict[str, Callable], *, ajax_only: bool = False) -> Callable:
     """Decorator. Allows ajax request dispatch based on route conditions.
 
     Useful in cases when various ajax calls have a single entry point view.
@@ -53,9 +54,9 @@ def ajax_dispatch(views_map: Dict[str, Callable], *, ajax_only: bool = False) ->
 
     # Routes are compiled once here; request processing only does hash lookups.
     # Single-condition tables are keyed by a plain value to skip tuple building.
-    # Dict insertion order preserves route declaration order.
-    exact: Dict[Tuple[str, ...], Dict[Any, Callable]] = {}
-    wildcards: List[Tuple[Tuple[Tuple[str, str], ...], Callable]] = []
+    # dict insertion order preserves route declaration order.
+    exact: dict[tuple[str, ...], dict[Any, Callable]] = {}
+    wildcards: list[tuple[tuple[tuple[str, str], ...], Callable]] = []
 
     for key, handler in views_map.items():
         conditions = {}

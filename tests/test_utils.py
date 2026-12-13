@@ -6,7 +6,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 from siteajax.utils import AjaxResponse
 
 
-@pytest.mark.parametrize(['target', 'style', 'expected'], [
+@pytest.mark.parametrize(('target', 'style', 'expected'), [
     pytest.param('#cart-count', 'innerHTML', 'innerHTML:#cart-count', id='id_selector'),
     pytest.param('.sidebar .count', 'outerHTML', 'outerHTML:.sidebar .count', id='css_selector'),
     pytest.param('#counter', 'beforeend', 'beforeend:#counter', id='style'),

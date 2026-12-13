@@ -45,8 +45,6 @@ ignore = [
     "F401",
     "RUF012",
     "RUF013",
-    "UP006",
-    "UP035",
 ]
 
 [lint.extend-per-file-ignores]
