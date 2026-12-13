@@ -189,16 +189,17 @@ class AjaxResponse(HttpResponse):
         if val := self._location:
             headers['HX-Location'] = val if isinstance(val, str) else dumps(val, cls=DjangoJSONEncoder)
 
-        val = self.redirect
-        if val:
+        redirect = self.redirect
+
+        if self.js_redirect and isinstance(response, HttpResponseRedirectBase) and response.has_header('Location'):
+            redirect = redirect or response.url
+            del headers['location']  # Do not trigger browser redirect
+
+        if val := redirect:
             headers['HX-Redirect'] = val
 
-        if self.redirect:
+        if self.refresh:
             headers['HX-Refresh'] = 'true'
-
-        if self.js_redirect and isinstance(response, HttpResponseRedirectBase):
-            self.redirect = response.url
-            del headers['location']  # Do not trigger browser redirect
 
         if val := self.retarget:
             headers['HX-Retarget'] = val

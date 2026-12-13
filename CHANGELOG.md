@@ -6,6 +6,7 @@
 * ++ Added 'AjaxResponse.set_location()' and 'url' attribute; 'history_item' now sets both HX-Push and HX-Push-Url headers.
 * ++ Added 'AjaxResponse.swap_element()' for out-of-band swaps.
 * ++ Added compound route conditions (trigger/target/method) and 'ajax_only' parameter to 'ajax_dispatch' decorator.
+* ** Fixed 'AjaxResponse.refresh' being ignored and 'js_redirect' losing the redirect address.
 
 ### v1.0.0 [2023-01-21]
 * !! Dropped QA for Py 3.6. Added QA for Django 4.1.

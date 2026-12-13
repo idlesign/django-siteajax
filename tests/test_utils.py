@@ -1,7 +1,7 @@
 from json import loads
 
 import pytest
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 
 from siteajax.utils import AjaxResponse
 
@@ -57,6 +57,50 @@ def test_retarget_reswap_reselect():
     assert headers['HX-Retarget'] == '#form-container'
     assert headers['HX-Reswap'] == 'outerHTML'
     assert headers['HX-Reselect'] == '#content'
+
+
+def test_refresh_and_redirect():
+    response = AjaxResponse(HttpResponse('main'))
+    response.refresh = True
+
+    headers = response.wrapped_response.headers
+
+    assert headers['HX-Refresh'] == 'true'
+    assert 'HX-Redirect' not in headers
+
+    response = AjaxResponse(HttpResponse('main'))
+    response.redirect = '/here/'
+
+    headers = response.wrapped_response.headers
+
+    assert headers['HX-Redirect'] == '/here/'
+    assert 'HX-Refresh' not in headers
+
+
+def test_js_redirect():
+    response = AjaxResponse(HttpResponseRedirect('/somewhere/'))
+
+    wrapped = response.wrapped_response
+
+    assert wrapped.headers['HX-Redirect'] == '/somewhere/'
+    assert 'Location' not in wrapped.headers
+    assert response.redirect == ''
+
+    # Unwrapping is idempotent.
+    assert response.wrapped_response.headers['HX-Redirect'] == '/somewhere/'
+
+    # Explicit attribute wins over the wrapped response url.
+    response = AjaxResponse(HttpResponseRedirect('/somewhere/'))
+    response.redirect = '/here/'
+
+    assert response.wrapped_response.headers['HX-Redirect'] == '/here/'
+
+    response = AjaxResponse(HttpResponseRedirect('/somewhere/'), js_redirect=False)
+
+    wrapped = response.wrapped_response
+
+    assert wrapped.headers['Location'] == '/somewhere/'
+    assert 'HX-Redirect' not in wrapped.headers
 
 
 def test_set_location():
