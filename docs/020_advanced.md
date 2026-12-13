@@ -100,6 +100,27 @@ return response
     `reselect` requires htmx 2.0+. Also note that htmx does not swap
     error (4xx/5xx) response bodies unless configured to do so on the client.
 
+### Navigation
+
+```python
+response = AjaxResponse(render(request, 'news.html', {'news': news}))
+
+# AJAX navigation without a full page reload (HX-Location):
+response.set_location('/news/')
+# Extended form:
+response.set_location('/news/', target='#main', swap='innerHTML', push='false')
+
+response.url = '/news/'  # Replace the current url without a new history entry.
+
+return response
+```
+
+`history_item` sets both `HX-Push` (htmx 1.x) and `HX-Push-Url` (htmx 2.x).
+
+!!! note
+
+    htmx processes these headers on 2xx responses only.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF

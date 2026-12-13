@@ -2,6 +2,7 @@
 
 ### Unreleased
 * ** Added 'AjaxResponse.retarget', 'reswap' and 'reselect' attributes for swap control.
+* ** Added 'AjaxResponse.set_location()' and 'url' attribute; 'history_item' now sets both HX-Push and HX-Push-Url headers.
 * ** Added 'AjaxResponse.swap_element()' for out-of-band swaps.
 
 ### v1.0.0 [2023-01-21]

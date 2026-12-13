@@ -1,3 +1,5 @@
+from json import loads
+
 import pytest
 from django.http import HttpResponse
 
@@ -55,4 +57,41 @@ def test_retarget_reswap_reselect():
     assert headers['HX-Retarget'] == '#form-container'
     assert headers['HX-Reswap'] == 'outerHTML'
     assert headers['HX-Reselect'] == '#content'
+
+
+def test_set_location():
+    response = AjaxResponse(HttpResponse('main'))
+
+    response.set_location('/news/')
+
+    assert response.wrapped_response.headers['HX-Location'] == '/news/'
+
+    response.set_location('/news/', target='#main', swap='innerHTML', push='false', values={'page': 2})
+
+    assert loads(response.wrapped_response.headers['HX-Location']) == {
+        'path': '/news/',
+        'target': '#main',
+        'swap': 'innerHTML',
+        'push': 'false',
+        'values': {'page': 2},
+    }
+
+
+def test_history_urls():
+    response = AjaxResponse(HttpResponse('main'))
+    headers = response.wrapped_response.headers
+
+    assert 'HX-Push' not in headers
+    assert 'HX-Push-Url' not in headers
+    assert 'HX-Replace-Url' not in headers
+    assert 'HX-Location' not in headers
+
+    response.history_item = '/history/'
+    response.url = '/replaced/'
+
+    headers = response.wrapped_response.headers
+
+    assert headers['HX-Push'] == '/history/'
+    assert headers['HX-Push-Url'] == '/history/'
+    assert headers['HX-Replace-Url'] == '/replaced/'
 

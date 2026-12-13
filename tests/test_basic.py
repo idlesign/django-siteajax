@@ -18,6 +18,7 @@ def test_headers(htmx):
     assert response.status_code == 200
     assert response.headers_a == {
         'HX-Push': '/otherurl/',
+        'HX-Push-Url': '/otherurl/',
         'HX-Redirect': '/here/',
         'HX-Refresh': 'true',
         'HX-Trigger': '{"fireThis": {"one": {"two": 3}}, "fireThat": {}}',
@@ -30,7 +31,12 @@ def test_headers(htmx):
         data={'doredir': 1}
     )
     assert response.status_code == 302
-    assert response.headers_a == {'HX-Push': '/otherurl/', 'HX-Redirect': '/here/', 'HX-Refresh': 'true'}
+    assert response.headers_a == {
+        'HX-Push': '/otherurl/',
+        'HX-Push-Url': '/otherurl/',
+        'HX-Redirect': '/here/',
+        'HX-Refresh': 'true',
+    }
 
 
 def test_dispatch(htmx):

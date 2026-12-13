@@ -96,6 +96,7 @@ class AjaxResponse(HttpResponse):
 
     __slots__ = [
         '_headers',
+        '_location',
         '_triggers',
         '_wrapped',
         'history_item',
@@ -105,6 +106,7 @@ class AjaxResponse(HttpResponse):
         'reselect',
         'reswap',
         'retarget',
+        'url',
     ]
 
     _trigger_stages = {
@@ -139,8 +141,15 @@ class AjaxResponse(HttpResponse):
             'swap': {},
         }
 
+        self._location: Union[str, Dict[str, Any]] = ''
+
         self.history_item: str = ''
-        """Allows to push a new url into the browser history stack."""
+        """Allows to push a new url into the browser history stack.
+        Sets both HX-Push (htmx 1.x) and HX-Push-Url (htmx 2.x) headers."""
+
+        self.url: str = ''
+        """Replaces the current url in the browser location bar
+        without a new history entry (HX-Replace-Url)."""
 
         self.redirect: str = ''
         """Instructs a client-side redirect to a new location."""
@@ -170,9 +179,15 @@ class AjaxResponse(HttpResponse):
             # pre Django 3.2
             headers = response
 
-        val = self.history_item
-        if val:
+        if val := self.history_item:
             headers['HX-Push'] = val
+            headers['HX-Push-Url'] = val
+
+        if val := self.url:
+            headers['HX-Replace-Url'] = val
+
+        if val := self._location:
+            headers['HX-Location'] = val if isinstance(val, str) else dumps(val, cls=DjangoJSONEncoder)
 
         val = self.redirect
         if val:
@@ -268,3 +283,47 @@ class AjaxResponse(HttpResponse):
 
         # htmx processes only top-level response elements, so append to the body.
         response.content += f'<div hx-swap-oob="{attribute}">'.encode() + content + b'</div>'
+
+    def set_location(
+        self, path: str, *, target: str = '', swap: str = '', select: str = '',
+        values: Dict[str, Any] = None, headers: Dict[str, Any] = None, push: str = '', replace: str = '',
+    ):
+        """Instructs the client to navigate to the given path without a full page reload.
+
+        htmx issues an AJAX request to the path and swaps the response
+        (into body by default), managing the browser history itself.
+        Processed by htmx on 2xx responses only.
+
+        :param path: URL to load.
+
+        :param target: CSS selector of an element to swap the response into.
+
+        :param swap: Swap style, as accepted by hx-swap.
+
+        :param select: CSS selector to pick a response fragment to swap.
+
+        :param values: Values to submit with the request.
+
+        :param headers: Additional headers to submit with the request.
+
+        :param push: 'false' to suppress the history entry,
+            or a url to push instead of path.
+
+        :param replace: Url to replace the current history entry with.
+
+        """
+        options = {
+            'target': target,
+            'swap': swap,
+            'select': select,
+            'values': values,
+            'headers': headers,
+            'push': push,
+            'replace': replace,
+        }
+
+        if options := {key: val for key, val in options.items() if val}:
+            self._location = {'path': path, **options}
+
+        else:
+            self._location = path
