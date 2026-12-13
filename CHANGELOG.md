@@ -1,12 +1,12 @@
 # django-siteajax changelog
 
-### Unreleased
+### v1.1.0 [2026-12-13]
 * !! CDN now points to htmx 2.0.11 with SRI; htmx 2.x behaves differently from 1.x in some aspects.
+* ++ Added 'Ajax.for_fragment' property.
 * ++ Added 'AjaxResponse.retarget', 'reswap' and 'reselect' attributes for swap control.
 * ++ Added 'AjaxResponse.set_location()' and 'url' attribute; 'history_item' now sets both HX-Push and HX-Push-Url headers.
 * ++ Added 'AjaxResponse.swap_element()' for out-of-band swaps.
 * ++ Added compound route conditions (trigger/target/method) and 'ajax_only' parameter to 'ajax_dispatch' decorator.
-* ++ Added 'Ajax.for_fragment' property.
 * ** Fixed 'AjaxResponse.refresh' being ignored and 'js_redirect' losing the redirect address.
 
 ### v1.0.0 [2023-01-21]
