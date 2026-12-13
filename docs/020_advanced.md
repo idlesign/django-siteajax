@@ -226,6 +226,31 @@ While the task is running, the progress fragment is swapped in every 2 seconds.
 The final 286 response stops the polling; its body is still swapped, so it can
 carry the final state. Polling also stops if the element is removed from the DOM.
 
+### Caching
+
+A single URL may serve a fragment to htmx and a full page to a regular request.
+Caches keyed by URL alone can mix the two up: a cached fragment served as a page,
+or a cached page swapped into a fragment target. Mark differing views with the
+standard Django decorator so caches keep separate variants:
+
+```python
+from django.views.decorators.vary import vary_on_headers
+
+
+@vary_on_headers('HX-Request')
+def index_page(request):
+    ...
+```
+
+Both responses must carry the `Vary` header — the decorator takes care of that.
+Django's cache middleware, browsers and proxies honor it automatically.
+
+!!! note
+
+    With `@ajax_dispatch` the same URL also returns different fragments per
+    `HX-Trigger`/`HX-Target`. Adding those to `Vary` multiplies cache variants;
+    such entry points are usually better left uncached.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF
