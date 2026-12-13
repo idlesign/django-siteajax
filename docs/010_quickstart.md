@@ -133,3 +133,27 @@ to a single handler use star (`*`):
 def my_iew(request):
     ...
 ```
+
+A route key can combine space-separated conditions, all of which must match:
+a bare token is the source element id, `trigger:` is its name, `target:` is the
+target element id, `method:` is the HTTP method. A star works in any value:
+
+```python
+@ajax_dispatch({
+    'method:POST trigger:email': check_email,
+    'method:POST target:#list': refresh_list,
+    'method:POST': save_default,
+    'target:#row-*': row_handler,
+})
+def my_view(request):
+    ...
+```
+
+Pass `ajax_only=True` to reject non-ajax requests with 400 instead of passing
+them to the decorated view:
+
+```python
+@ajax_dispatch({'news-list': get_news}, ajax_only=True)
+def index_page(request):
+    ...
+```
