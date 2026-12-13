@@ -204,6 +204,28 @@ message list renders an empty fragment and clears the container.
     Messages are consumed when read. Render them in the ajax response to show
     them immediately; otherwise they will appear on the next full page load.
 
+### Polling
+
+Let htmx poll a status view and stop it from the server with status 286:
+
+```html
+<div id="task-status" hx-get="/tasks/42/status/" hx-trigger="every 2s">Running…</div>
+```
+
+```python
+def task_status(request, pk):
+    task = get_object_or_404(Task, pk=pk)
+
+    if task.done:
+        return render(request, 'task_done.html', {'task': task}, status=286)
+
+    return render(request, 'task_progress.html', {'task': task})
+```
+
+While the task is running, the progress fragment is swapped in every 2 seconds.
+The final 286 response stops the polling; its body is still swapped, so it can
+carry the final state. Polling also stops if the element is removed from the DOM.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF

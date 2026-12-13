@@ -6,6 +6,7 @@
 * ** Added 'AjaxResponse.swap_element()' for out-of-band swaps.
 * ** Docs: added form handling recipe (plain Django forms and django-siteforms).
 * ** Docs: added messages recipe (out-of-band rendering into a permanent container).
+* ** Docs: added polling recipe (server-side stop with status 286).
 
 ### v1.0.0 [2023-01-21]
 * !! Dropped QA for Py 3.6. Added QA for Django 4.1.
