@@ -1,10 +1,11 @@
 from json import dumps, loads
-from typing import Any, Dict, NamedTuple
+from typing import Any, Dict, NamedTuple, Union
 from urllib.parse import unquote
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpRequest, HttpResponse
 from django.http.response import HttpResponseRedirectBase
+from django.utils.html import escape
 
 
 class Source(NamedTuple):
@@ -212,3 +213,35 @@ class AjaxResponse(HttpResponse):
 
         """
         self._triggers[step][name] = kwargs or {}
+
+    def swap_element(self, target: str, content: Union[str, HttpResponse], *, style: str = ''):
+        """Appends an out-of-band swap fragment to the response body.
+
+        htmx inserts such fragments into page elements matching the target,
+        in addition to the regular swap into the request target element.
+        This allows a single response to update several page areas,
+        e.g. a list and a items counter in the header.
+
+        :param target: CSS selector of the element to update
+            (e.g. '#cart-count', '.sidebar .count').
+
+        :param content: HTML fragment. Response objects
+            (e.g. returned by render()) are also accepted.
+
+        :param style: Swap style, as accepted by hx-swap.
+            Empty (the default) falls back to 'innerHTML',
+            which keeps the target element itself intact.
+
+        """
+        response = self._wrapped
+
+        if isinstance(content, HttpResponse):
+            content = content.content
+
+        else:
+            content = content.encode(response.charset)
+
+        attribute = escape(f'{style or "innerHTML"}:{target}')
+
+        # htmx processes only top-level response elements, so append to the body.
+        response.content += f'<div hx-swap-oob="{attribute}">'.encode() + content + b'</div>'

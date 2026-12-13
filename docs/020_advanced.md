@@ -64,6 +64,22 @@ def index_page(request):
 
     return response
 ```
+### Out-of-band updates
+
+`AjaxResponse.swap_element()` appends fragments to the response that htmx inserts
+into page elements other than the request target. A single response can update
+several page areas, e.g. a list and a counter in the header:
+
+```python
+response = AjaxResponse(render(request, 'items_list.html', {'items': items}))
+response.swap_element('#cart-count', render(request, 'cart_count.html', {'count': count}))
+return response
+```
+
+The first argument is a CSS selector of the element to update. The `style`
+keyword accepts `hx-swap` styles; it is empty by default, which means
+`innerHTML` — the target element itself stays intact.
+
 ### CSRF protection
 
 Include `siteajax/init_csrf.js` in your template (page's `body`) to initialize CSRF

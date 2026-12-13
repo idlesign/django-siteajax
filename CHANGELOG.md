@@ -1,5 +1,8 @@
 # django-siteajax changelog
 
+### Unreleased
+* ** Added 'AjaxResponse.swap_element()' for out-of-band swaps.
+
 ### v1.0.0 [2023-01-21]
 * !! Dropped QA for Py 3.6. Added QA for Django 4.1.
 * ++ CDN now points to htmx 1.8.5.
